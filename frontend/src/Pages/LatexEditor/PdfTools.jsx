@@ -1,13 +1,16 @@
 import { Download } from "lucide-react";
 import Button from "../../ui/Button/Button";
+import useStore from "../../store";
 
 export default function PdfTools({
   isChecked,
   setIsChecked,
-  pdfUrl,
-  setAutoCompilation,
-  autoCompilation,
 }) {
+  
+  const pdfUrl = useStore((s) => s.pdfUrl);
+  const autoCompilation = useStore((s) => s.autoCompilation);
+  const setAutoCompilation = useStore((s) => s.setAutoCompilation);
+
   const downloadpdf = async () => {
     const a = document.createElement("a");
     a.href = pdfUrl;

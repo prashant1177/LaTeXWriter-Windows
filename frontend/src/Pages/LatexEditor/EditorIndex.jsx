@@ -18,39 +18,26 @@ export default function EditorIndex() {
   const { projectid } = useParams(); // 👈 here you get "id" from the URL
 
   // projectSlice
-const fetchProject = useStore((s) => s.fetchProject);
-const fetch = useStore((s) => s.fetch);
+  const fetchProject = useStore((s) => s.fetchProject);
 
-const currFile = useStore((s) => s.currFile);
-const currFolder = useStore((s) => s.currFolder);
+  const currFile = useStore((s) => s.currFile);
+  const currFolder = useStore((s) => s.currFolder);
 
-const folders = useStore((s) => s.folders);
-const files = useStore((s) => s.files);
+  const folders = useStore((s) => s.folders);
+  const files = useStore((s) => s.files);
 
-const setCurrFolder = useStore((s) => s.setCurrFolder);
-const setCurrFile = useStore((s) => s.setCurrFile);
-const setFolders = useStore((s) => s.setFolders);
-const setFiles = useStore((s) => s.setFiles);
+  const setCurrFolder = useStore((s) => s.setCurrFolder);
+  const setCurrFile = useStore((s) => s.setCurrFile);
+  const setFolders = useStore((s) => s.setFolders);
+  const setFiles = useStore((s) => s.setFiles);
 
   // compileSlice
-const compileLatexWithImage = useStore((s) => s.compileLatexWithImage);
+  const compileLatexWithImage = useStore((s) => s.compileLatexWithImage);
 
-const loading = useStore((s) => s.loading);
-const pdfUrl = useStore((s) => s.pdfUrl);
-const errLight = useStore((s) => s.errLight);
-const isError = useStore((s) => s.isError);
-
-const setErrorFix = useStore((s) => s.setErrorFix);
-const ErrorFix = useStore((s) => s.errorFix);
-
-const setDebug = useStore((s) => s.setDebug);
-const debug = useStore((s) => s.debug);
-
-// collab slice 
-const joinFile = useStore((s) => s.joinFile);
-const leaveFile = useStore((s) => s.leaveFile);
-const saveFile = useStore((s) => s.saveFile);
-  const [autoCompilation, setAutoCompilation] = useState(false);
+  // collab slice
+  const joinFile = useStore((s) => s.joinFile);
+  const leaveFile = useStore((s) => s.leaveFile);
+  const saveFile = useStore((s) => s.saveFile);
 
   const [latex, setLatex] = useState("");
   const [leftView, setLeftView] = useState("PDF");
@@ -67,22 +54,22 @@ const saveFile = useStore((s) => s.saveFile);
     setLeftView(s);
   };
 
-
   const debouncedCompile = debounce(saveFile, 1000);
+
   useEffect(() => {
     debouncedCompile();
     return () => {
       debouncedCompile.cancel(); // cleanup
     };
   }, [latex]);
-useEffect(() => {
-  if (!currFile) return;
 
-  joinFile(currFile);
+  useEffect(() => {
+    if (!currFile) return;
 
-  return () => leaveFile();
-}, [currFile]);
+    joinFile(currFile);
 
+    return () => leaveFile();
+  }, [currFile]);
 
   return (
     <div className="flex flex-col h-screen">
@@ -95,24 +82,10 @@ useEffect(() => {
           />
         </div>
         <div className="flex-1 lg:min-w-1/2 lg:max-w-1/2">
-          <EditorTool
-            handleViewLeft={handleViewLeft}
-            leftView={leftView}
-          />
+          <EditorTool handleViewLeft={handleViewLeft} leftView={leftView} />
 
           <div className={leftView == "PDF" ? "block h-full" : "hidden"}>
-            <PdfViewer
-              pdfUrl={pdfUrl}
-              loading={loading}
-              isError={isError}
-              setErrorFix={setErrorFix}
-              ErrorFix={ErrorFix}
-              setDebug={setDebug}
-              debug={debug}
-              compileLatexWithImage={compileLatexWithImage}
-              setAutoCompilation={setAutoCompilation}
-              autoCompilation={autoCompilation}
-            />
+            <PdfViewer />
           </div>
           {leftView == "versions" ? (
             <Versions projectid={projectid} />

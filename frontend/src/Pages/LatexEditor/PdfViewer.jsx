@@ -6,43 +6,24 @@ import "@react-pdf-viewer/core/lib/styles/index.css";
 import PdfTools from "./PdfTools";
 import { useState } from "react";
 import Button from "../../ui/Button/Button";
-import api from "../../api";
-import ErrorByAI, { generateFormattedHtml } from "./ErrorByAI";
+import ErrorByAI from "./ErrorByAI";
+import useStore from "../../store";
 
-export default function PdfViewer({
-  pdfUrl,
-  loading,
-  isError,
-  ErrorFix,
-  setErrorFix,
-  setDebug,
-  debug,
-  compileLatexWithImage,
-  setAutoCompilation,
-  autoCompilation,
-  errLight
-}) {
+export default function PdfViewer() {
+  const pdfUrl = useStore((s) => s.pdfUrl);
+
+  const loading = useStore((s) => s.loading);
+  const isError = useStore((s) => s.isError);
+
   const [isChecked, setIsChecked] = useState(true);
-  const [thinking, setThinking] = useState(false);
+  const compileLatexWithImage = useStore((s) => s.compileLatexWithImage);
 
-  const handleAskAi = async () => {
-    setThinking(true);
-    const res = await api.post(`/projects/debugerror`, { error: ErrorFix });
-
-    setErrorFix(generateFormattedHtml(res.data.debuggedError));
-    setThinking(false);
-    setDebug(false);
-  };
   return (
     <div className="flex flex-col flex-1 relative h-full">
       <div className="shrink-0">
         <PdfTools
           isChecked={isChecked}
           setIsChecked={setIsChecked}
-          pdfUrl={pdfUrl}
-          setAutoCompilation={setAutoCompilation}
-          autoCompilation={autoCompilation}
-            errLight={errLight}
         />
       </div>
 
@@ -66,15 +47,9 @@ export default function PdfViewer({
             />
           )
         ) : isError ? (
-          <ErrorByAI
-            handleAskAi={handleAskAi}
-            thinking={thinking}
-            debug={debug}
-            ErrorFix={ErrorFix}
-          />
+          <ErrorByAI />
         ) : (
           <div className="flex w-full h-full items-center justify-center">
-            {" "}
             <Button
               onClick={() => compileLatexWithImage()}
               className="text-xs sm:text-sm px-3 sm:px-4 py-2 flex-shrink-0 flex items-center gap-2 h-fit"
@@ -82,9 +57,9 @@ export default function PdfViewer({
             >
               <span className="hidden sm:inline">Compile PDF</span>
               <span className="sm:hidden">Compile</span>
-            </Button>{" "}
+            </Button>
           </div>
-        )}{" "}
+        )}
       </div>
     </div>
   );

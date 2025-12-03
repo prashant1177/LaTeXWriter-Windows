@@ -8,7 +8,6 @@ import CreateProject from "./Pages/Projects/CreateProject";
 import EditorIndex from "./Pages/LatexEditor/EditorIndex";
 import MyProfileIndex from "./Pages/Projects/MyProjectsList/MyProfileIndex";
 import PremiumUpgradePage from "./Pages/Premium/PremiumUpgradePage";
-import { socket } from "./socket";
 function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));
 
@@ -33,21 +32,6 @@ function App() {
     navigate("/premiumexpired");
   });
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        socket.auth = { token: localStorage.getItem("token") };
-        if (!socket.connected) socket.connect();
-      } catch (err) {
-        console.error("Error fetching project:", err);
-      }
-    };
-    fetchData();
-    return () => {
-      socket.off("connect");
-      socket.off("error");
-    };
-  }, [token]);
   return (
     <div className="universal-font">
       <Routes>

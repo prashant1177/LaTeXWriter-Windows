@@ -12,14 +12,15 @@ import {
 } from "lucide-react";
 import Button from "../../ui/Button/Button";
 import { Link } from "react-router-dom";
+import useStore from "../../store";
 
 export default function EditorTool({
   handleViewLeft,
   leftView,
-  compileLatexWithImage,
-  loading,
-  errLight
 }) {
+const compileLatexWithImage = useStore((s) => s.compileLatexWithImage);
+const loading = useStore((s) => s.loading);
+const errLight = useStore((s) => s.errLight);
   return (
       <div className="flex w-full items-center gap-2 p-2 px-4 bg-gray-100 text-sm">
         
@@ -29,7 +30,7 @@ export default function EditorTool({
           varient="primary"
           disabled={loading}
         >
-          {" "}
+         
           {loading && (
             <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
           )}

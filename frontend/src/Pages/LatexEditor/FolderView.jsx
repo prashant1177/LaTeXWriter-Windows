@@ -14,21 +14,25 @@ import api from "../../api";
 import Input from "../../ui/Input/Input";
 import { socket } from "../../socket";
 import ToastLayout from "../../ui/Toast";
+import useStore from "../../store";
 
-export default function FolderView({
-  currFolder,
-  setCurrFolder,
-  currFile,
-  setCurrFile,
-  folders,
-  setFolders,
-  files,
-  setFiles,
-  saveFile,
-  projectid,
-  setLatex,
-  setImageUrl,
-}) {
+export default function FolderView({ setImageUrl }) {
+  const projectid = useStore((s) => s.projectId);
+
+  const saveFile = useStore((s) => s.saveFile);
+
+  const currFile = useStore((s) => s.currFile);
+  const currFolder = useStore((s) => s.currFolder);
+
+  const folders = useStore((s) => s.folders);
+  const files = useStore((s) => s.files);
+
+  const setCurrFolder = useStore((s) => s.setCurrFolder);
+  const setCurrFile = useStore((s) => s.setCurrFile);
+  const setFolders = useStore((s) => s.setFolders);
+  const setFiles = useStore((s) => s.setFiles);
+  
+
   const [createNew, setCreateNew] = useState(null); // content state
   const [newName, setNewName] = useState("");
   const [backFolder, setBackFolder] = useState(null);
@@ -91,11 +95,10 @@ export default function FolderView({
         return;
       }
 
-      const res = await api.get(`/projects/getfile/${projectid}`, {
+     /* const res = await api.get(`/projects/getfile/${projectid}`, {
         params: { fileID },
-      });
+      });*/
       setImageUrl(null);
-      setLatex(res.data.fileContent);
       setCurrFile(fileID);
     } catch (error) {
       setToast("Failed to open file");

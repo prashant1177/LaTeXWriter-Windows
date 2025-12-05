@@ -5,7 +5,6 @@ import FolderView from "./FolderView";
 import { useParams } from "react-router-dom";
 import MonacoEditor from "./MonacoEditor";
 
-import { debounce } from "lodash";
 import Commit from "./Commit";
 import Versions from "./Versions";
 import PremiumIndex from "../Premium/PremiumIndex";
@@ -15,21 +14,12 @@ import ProjectSettings from "./ProjectSettings";
 import useStore from "../../store";
 
 export default function EditorIndex() {
-  const { projectid } = useParams(); // 👈 here you get "id" from the URL
+  const { projectid } = useParams();
 
   // projectSlice
   const fetchProject = useStore((s) => s.fetchProject);
 
   const currFile = useStore((s) => s.currFile);
-  const currFolder = useStore((s) => s.currFolder);
-
-  const folders = useStore((s) => s.folders);
-  const files = useStore((s) => s.files);
-
-  const setCurrFolder = useStore((s) => s.setCurrFolder);
-  const setCurrFile = useStore((s) => s.setCurrFile);
-  const setFolders = useStore((s) => s.setFolders);
-  const setFiles = useStore((s) => s.setFiles);
 
   // compileSlice
   const compileLatexWithImage = useStore((s) => s.compileLatexWithImage);
@@ -37,15 +27,17 @@ export default function EditorIndex() {
   // collab slice
   const joinFile = useStore((s) => s.joinFile);
   const leaveFile = useStore((s) => s.leaveFile);
-  const saveFile = useStore((s) => s.saveFile);
 
-  const [latex, setLatex] = useState("");
+
   const [leftView, setLeftView] = useState("PDF");
   const [imageUrl, setImageUrl] = useState(null);
 
   const editorRef = useRef(null);
 
+  const ytext = useStore((s) => s.ytext);
+  // ✅ FETCH PROJECT ONLY ONCE ON MOUNT
   useEffect(() => {
+    console.log("🚀 EditorIndex mounted, fetching project:", projectid);
     fetchProject(projectid);
     compileLatexWithImage();
   }, [projectid]);
@@ -54,29 +46,27 @@ export default function EditorIndex() {
     setLeftView(s);
   };
 
-  const debouncedCompile = debounce(saveFile, 1000);
-
+  // ✅ JOIN/LEAVE FILE WHEN currFile CHANGES
   useEffect(() => {
-    debouncedCompile();
+    if (!currFile) {
+      console.log("⚠️ No currFile set");
+      return;
+    }
+
+    console.log("🔄 currFile changed to:", currFile);
+    joinFile();
+
     return () => {
-      debouncedCompile.cancel(); // cleanup
+      console.log("🔄 currFile changing, leaving current file");
+      leaveFile();
     };
-  }, [latex]);
-
-  useEffect(() => {
-    if (!currFile) return;
-
-    joinFile(currFile);
-
-    return () => leaveFile();
-  }, [currFile]);
+  }, [currFile, joinFile, leaveFile]);
 
   return (
     <div className="flex flex-col h-screen">
       <div className="flex flex-col lg:flex-row lg:overflow-hidden">
-        <div className="flex-1  lg:min-w-1/2 lg:max-w-1/2 border-l-1 border-gray-200">
+        <div className="flex-1 lg:min-w-1/2 lg:max-w-1/2 border-l-1 border-gray-200">
           <MonacoEditor
-            setLatex={setLatex}
             editorRef={editorRef}
             imageUrl={imageUrl}
           />
@@ -88,7 +78,7 @@ export default function EditorIndex() {
             <PdfViewer />
           </div>
           {leftView == "versions" ? (
-            <Versions projectid={projectid} />
+            <Versions />
           ) : leftView == "math" ? (
             <MathSymbolsEditor editorRef={editorRef} />
           ) : leftView == "Gemini" ? (
@@ -96,28 +86,11 @@ export default function EditorIndex() {
           ) : leftView == "premium" ? (
             <PremiumIndex />
           ) : leftView == "files" ? (
-            <FolderView
-              saveFile={saveFile}
-              projectid={projectid}
-              setLatex={setLatex}
-              currFolder={currFolder}
-              setCurrFolder={setCurrFolder}
-              currFile={currFile}
-              setCurrFile={setCurrFile}
-              folders={folders}
-              setFolders={setFolders}
-              files={files}
-              setFiles={setFiles}
-              setImageUrl={setImageUrl}
-            />
+            <FolderView setImageUrl={setImageUrl} />
           ) : leftView == "commit" ? (
-            <>
-              <Commit projectid={projectid} />
-            </>
+            <Commit />
           ) : leftView == "settings" ? (
-            <>
-              <ProjectSettings projectid={projectid} />
-            </>
+            <ProjectSettings />
           ) : null}
         </div>
       </div>

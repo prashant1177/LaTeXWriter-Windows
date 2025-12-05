@@ -10,7 +10,6 @@ export const createProjectSlice = (set, get) => ({
   folders: [],
   files: [],
   fetch: false,
-
   // =========================
   // BASIC SETTERS
   // =========================
@@ -20,7 +19,6 @@ export const createProjectSlice = (set, get) => ({
   setFolders: (folders) => set({ folders }),
   setFiles: (files) => set({ files }),
   setFetch: (fetch) => set({ fetch }),
-
   // =========================
   // ✅ ASYNC PROJECT FETCH (THUNK)
   // =========================

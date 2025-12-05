@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import api from "../../api";
 import Button from "../../ui/Button/Button";
-import { GitGraph } from "lucide-react";
+import useStore from "../../store";
 
-export default function Versions({ projectid }) {
+export default function Versions() {
+  const projectid = useStore((s) => s.projectId);
+
   const [versions, setVersions] = useState([]);
 
   useEffect(() => {

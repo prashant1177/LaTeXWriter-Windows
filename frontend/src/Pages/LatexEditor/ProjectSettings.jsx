@@ -6,8 +6,11 @@ import api from "../../api";
 import { CircleMinus, CirclePlus, MoveLeft, Settings } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import ToastLayout from "../../ui/Toast";
+import useStore from "../../store";
 
-export default function ProjectSettings({ projectid }) {
+export default function ProjectSettings() {
+  const projectid = useStore((s) => s.projectId);
+  
   const [title, setTitle] = useState("");
   const [owner, setOwner] = useState("");
   const [collaborators, setCollaborators] = useState([]);

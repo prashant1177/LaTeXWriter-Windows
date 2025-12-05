@@ -3,8 +3,10 @@ import api from "../../api";
 import TextArea from "../../ui/Input/TextArea";
 import Button from "../../ui/Button/Button";
 import ToastLayout from "../../ui/Toast";
+import useStore from "../../store";
 
-export default function Commit({ projectid }) {
+export default function Commit() {
+  const projectid = useStore((s) => s.projectId);
   const [message, setMessage] = useState("");
   const [toast, setToast] = useState(null);
 
